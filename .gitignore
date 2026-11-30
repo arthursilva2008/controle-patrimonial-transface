@@ -1,0 +1,18 @@
+# Configurações e segredos
+/config.php
+/.env
+/.env.*
+!/config.example.php
+
+# Dependências do Composer
+/vendor/
+
+# Logs e arquivos temporários
+*.log
+/cache/
+/tmp/
+
+# Backups
+/backup*
+*.sql.gz
+*.dump

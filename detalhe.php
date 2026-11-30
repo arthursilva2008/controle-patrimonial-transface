@@ -1,0 +1,9 @@
+<?php
+require_once __DIR__.'/db.php'; require_login();
+$id=(int)($_GET['id']??0); $q=$pdo->prepare("SELECT i.*,s.name sector FROM inspections i JOIN sectors s ON s.id=i.sector_id WHERE i.id=?");$q->execute([$id]);$v=$q->fetch();
+if(!$v || (!admin() && (int)$v['sector_id']!==(int)$_SESSION['user']['sector_id'])) {http_response_code(404);exit('Vistoria não encontrada.');}
+$q=$pdo->prepare("SELECT * FROM inspection_items WHERE inspection_id=? ORDER BY id");$q->execute([$id]);$items=$q->fetchAll();require 'header.php';
+$labels=['funcionando'=>'Funcionando','manutencao'=>'Necessita manutenção','nao_possui'=>'Não possui','boa'=>'Boa','regular'=>'Regular','ruim'=>'Ruim','bom'=>'Sem manutenção informada'];
+?>
+<main class="wrap"><section class="card"><h1>Vistoria #<?=$v['id']?></h1><?php if(isset($_GET['saved'])): ?><div class="notice">Vistoria salva com sucesso!</div><?php endif; ?><p><b>Setor:</b> <?=h($v['sector'])?></p><p><b>Responsável:</b> <?=h($v['responsible'])?></p><p><b>Data da vistoria:</b> <?=date('d/m/Y',strtotime($v['inspection_date']))?></p>
+<p><b>Data do registro:</b> <?=date('d/m/Y H:i',strtotime($v['created_at']))?></p><h2>Itens vistoriados</h2><div class="table-wrap"><table><tr><th>Item</th><th>Condição</th><th>Boas / funcionando</th><th>Manutenção</th></tr><?php foreach($items as $it): ?><tr><td><?=h($it['item_name'])?></td><td><?=h($labels[$it['status']]??$it['status'])?></td><td><?=$it['good_qty']?></td><td><?=$it['maintenance_qty']?></td></tr><?php endforeach; ?></table></div><h2>Observações</h2><p><?=nl2br(h($v['notes']?:'Nenhuma observação registrada.'))?></p><div class="actions"><a class="btn" href="nova_vistoria.php">Nova vistoria</a><a class="btn secondary" href="vistorias.php">Voltar ao histórico</a></div></section></main><div class="footer">Transface • Controle Patrimonial</div></body></html>
